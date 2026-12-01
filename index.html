@@ -109,7 +109,7 @@ input.note::placeholder{color:var(--mute)}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .sum h3{margin:0;font-family:var(--font-d);font-size:17px}
 .nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);
+  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);
   padding:6px max(10px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-right,0px));z-index:5}
 .nav button{height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--mute)}
 .nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -395,7 +395,6 @@ function exHtml(d,e,w){
   const wk=num((rec.sets[0]||{}).k)!=null?num(rec.sets[0].k):p.sugg;
   if(WUP.indexOf(e.id)>=0&&wk>0){const r=f=>fmt(Math.round(wk*f/2.5)*2.5);h+='<div>Calentamiento: <b>'+r(.4)+' × 8 · '+r(.6)+' × 5 · '+r(.8)+' × 3</b> kg</div>'}
   if(e.note)h+='<div>'+esc(e.note)+'</div>';
-  {const sp=spark(d,e);if(sp)h+=sp}
   h+='</div>'+altHtml(e,getRec(w,d.k,e.id,false))+'<div class="sets'+(e.nokg?' nokg':'')+(e.uni?' uni':'')+'"><span class="lh">Serie</span><span class="lh">Anterior</span>'+(e.nokg?'':'<span class="lh">kg</span>')+'<span class="lh">'+(e.uni?'Izq.':unit)+'</span>'+(e.uni?'<span class="lh">Der.</span>':'')+'<span class="lh">✓</span>';
   for(let i=0;i<n;i++){
     const s=rec.sets[i]||{};const dn=!!(s.d&&num(s.r)>0);const ps=p.ref&&p.ref.sets[i];
