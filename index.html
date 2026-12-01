@@ -219,7 +219,7 @@ input.sin{text-align:left;font-size:17px;font-weight:600;padding:0 12px}
 (function(){
 'use strict';
 const WEEKS=12, DELOAD=[4,8,12], START=new Date('2026-11-16T00:00:00'), GOAL_KG=77;
-const REST={pb:150,se:180,pm:120,jn:120,jp:120,pi:120,fo:150,pr:120,pd:150,lr:90,rm:90,rp:90,cf:90,fp:60,el:60,sk:75,eo:75,sc:60,cm:60,ce:60,cp:60,ha:60,ta:60,yt:45,pl:45,hl:60,cc:60,pt:90,ap:75,pu:60,qe:75};
+const REST={pb:150,se:180,pm:120,jn:120,jp:120,pi:120,fo:150,pr:120,pd:150,lr:90,rm:90,rp:90,cf:90,fp:60,el:60,sk:75,eo:75,sc:60,cm:60,ce:60,cp:60,ha:60,ta:60,yt:45,pl:45,hl:60,cc:60,pt:90,ap:75,pu:60,qe:75,pn:120,pa:45,ps:30};
 const E=(id,name,equip,sets,min,max,kg,o)=>Object.assign({id,name,equip,sets,min,max,kg,step:2.5},o||{});
 const DAYS=[
  {k:'lun',n:'Lunes',t:'Upper A',ex:[
@@ -241,13 +241,14 @@ const DAYS=[
   E('pl','Plancha RKC','Suelo',3,30,40,null,{nokg:1,unit:'s'}),
   E('cc','Cable Crunch','Polea alta',3,12,15,null,{note:'Calibra el peso a RIR 3'})]},
  {k:'jue',n:'Jueves',t:'Upper B',ex:[
-  E('fo','Fondos Lastrados','Paralelas',3,8,12,90,{note:'Tu ejercicio de fuerza para el tríceps: primero y con técnica limpia'}),
+  E('pn','Press MC Agarre Neutro','Mancuernas + banco',3,8,12,null,{step:2,note:'Palmas enfrentadas, codos pegados. Empieza ligero (unos 20 kg por mano) y ajusta. Si molesta el esternón, para'}),
   E('pi','Press Inclinado Barra 30°','Barra',4,8,10,25),
   E('ap','Aperturas MC','Mancuernas',3,10,12,null,{step:1,note:'Calibra el peso a RIR 3'}),
   E('rm','Remo MC Banco Inclinado 1 brazo','Mancuerna + banco',4,10,12,25,{uni:1,step:1}),
   E('el','Elevaciones Laterales MC 15°','Mancuernas',4,12,15,7.5,{step:1}),
   E('jp','Jalón Prono Agarre Ancho','Polea alta',4,8,10,47.5),
-  E('rp','Remo Polea Neutro','Polea baja',3,10,12,50)]},
+  E('rp','Remo Polea Neutro','Polea baja',3,10,12,50),
+  E('pa','Pallof Press','Polea',3,10,12,null,{uni:1,step:1,note:'Resiste el giro, sin mover el tronco. Izquierdo primero. Calibra el peso a RIR 3'})]},
  {k:'vie',n:'Viernes',t:'Brazos + escápula',ex:[
   E('eo','Extensión Overhead Polea 1 brazo','Polea alta',4,8,12,10,{uni:1,step:1,note:'Cabeza larga del tríceps. Primero, fresco'}),
   E('sk','Skull Crusher MC 1 brazo','Mancuerna',3,8,12,10,{uni:1,step:1}),
@@ -256,7 +257,8 @@ const DAYS=[
   E('ce','Curl EZ','Barra Z',3,10,12,10),
   E('fp','Face Pull con cuerda','Polea baja',3,15,20,27.5),
   E('qe','Extensión de Cuádriceps','Máquina',3,12,15,null,{step:2.5,note:'Calibra el peso a RIR 3'}),
-  E('hl','Hanging Leg Raise','Barra de dominadas',3,10,12,null,{nokg:1})]}
+  E('hl','Hanging Leg Raise','Barra de dominadas',3,10,12,null,{nokg:1}),
+  E('ps','Plancha Lateral','Suelo',3,20,30,null,{nokg:1,unit:'s',note:'Cada lado. Empieza por el izquierdo y apunta el tiempo del lado más corto'})]}
 ];
 const BODY_FIELDS=[['chest','Pecho (cm)'],['armR','Brazo relajado'],['armF','Brazo contraído'],['waist','Cintura'],['hip','Cadera'],['quad','Cuádriceps izq.'],['calf','Gemelo izq.']];
 
@@ -295,8 +297,8 @@ const TOPS=['pb','se','pi','jn'];
 const WUP=['pb','se','pi','pm'];
 const MUSC={'lun|fp':'Escápula','lun|pb':'Pecho','lun|lr':'Espalda','lun|jn':'Espalda','lun|pm':'Hombro','lun|el':'Hombro','lun|eo':'Tríceps','lun|cm':'Bíceps',
  'mar|se':'Cuádriceps','mar|pd':'Isquios','mar|pr':'Cuádriceps','mar|pt':'Glúteo','mar|cf':'Isquios','mar|ta':'Gemelos','mar|pl':'Core','mar|cc':'Core',
- 'jue|fo':'Pecho','jue|pi':'Pecho','jue|ap':'Pecho','jue|rm':'Espalda','jue|el':'Hombro','jue|jp':'Espalda','jue|rp':'Espalda',
- 'vie|eo':'Tríceps','vie|sk':'Tríceps','vie|pu':'Tríceps','vie|sc':'Bíceps','vie|ce':'Bíceps','vie|fp':'Escápula','vie|qe':'Cuádriceps','vie|hl':'Core'};
+ 'jue|pn':'Pecho','jue|pa':'Core','jue|pi':'Pecho','jue|ap':'Pecho','jue|rm':'Espalda','jue|el':'Hombro','jue|jp':'Espalda','jue|rp':'Espalda',
+ 'vie|eo':'Tríceps','vie|sk':'Tríceps','vie|pu':'Tríceps','vie|sc':'Bíceps','vie|ce':'Bíceps','vie|fp':'Escápula','vie|qe':'Cuádriceps','vie|hl':'Core','vie|ps':'Core'};
 const MGROUPS=['Pecho','Espalda','Hombro','Escápula','Tríceps','Bíceps','Cuádriceps','Isquios','Glúteo','Gemelos','Core'];
 const topWeek=w=>(w>=5&&w<=7)||(w>=9&&w<=11);
 const hasTop=(w,ex)=>TOPS.indexOf(ex.id)>=0&&topWeek(w);
@@ -843,6 +845,9 @@ const ALTS={
  ce:[['Curl barra recta','Barra'],['Curl alterno MC','Mancuernas'],['Curl en polea baja','Polea']],
  cp:[['Predicador MC 1 brazo','Mancuerna + banco'],['Curl en polea baja','Polea'],['Curl inclinado MC','Mancuernas + banco inclinado']],
  ha:[['Abducción en polea','Polea baja'],['Caminata lateral con goma','Goma'],['Abducción tumbado','Suelo']],
+ pn:[['Pushdown barra recta pesado','Polea alta'],['Press de pecho en máquina','Máquina'],['Press banca agarre cerrado','Barra + banco']],
+ pa:[['Rotación landmine','Barra en esquina'],['Dead bug','Suelo'],['Leñador en polea','Polea']],
+ ps:[['Plancha lateral con elevación de cadera','Suelo'],['Crunch lateral en polea','Polea'],['Dead bug','Suelo']],
  qe:[['Sentadilla búlgara MC','Mancuernas + banco'],['Prensa de piernas 1 pierna','Máquina'],['Sentadilla goblet','Mancuerna']],
  hl:[['Elevación de piernas en banco','Banco'],['Crunch en máquina','Máquina'],['Rueda abdominal','Rueda']]};
 const exN=(e,rec)=>rec&&rec.sub?rec.sub.n:e.name;
