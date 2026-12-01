@@ -1,4 +1,4 @@
-const V = 'ironlog-v11';
+const V = 'ironlog-v12';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
