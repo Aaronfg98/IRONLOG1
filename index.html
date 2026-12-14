@@ -302,6 +302,8 @@ const MUSC={'lun|fp':'Escápula','lun|pb':'Pecho','lun|lr':'Espalda','lun|jn':'E
 const MGROUPS=['Pecho','Espalda','Hombro','Escápula','Tríceps','Bíceps','Cuádriceps','Isquios','Glúteo','Gemelos','Core'];
 const topWeek=w=>(w>=5&&w<=7)||(w>=9&&w<=11);
 const hasTop=(w,ex)=>TOPS.indexOf(ex.id)>=0&&topWeek(w);
+const TOPR={pb:[4,6],se:[4,6],pi:[5,7],jn:[6,8]};
+const topR=ex=>TOPR[ex.id]||[ex.min,ex.max];
 const back=(ex,k)=>Math.round(k*.9/ex.step)*ex.step;
 function plan(d,ex,w){
   {const rs=getRec(w,d,ex.id,false);if(rs&&rs.sub)return planSub(d,ex,w,rs.sub)}
@@ -313,7 +315,13 @@ function plan(d,ex,w){
     const rec=getRec(ref.week,d,ex.id,false);
     if(rec&&rec.rir===0){action='down';note='La última serie de la semana '+ref.week+' fue al fallo (RIR 0): baja un escalón.'}
     const top=topOnly?num(ref.sets[0].k):topKg(ref.sets);
-    if(!ex.nokg&&top!=null)sugg=isDeload(w)?Math.round(top*.85*2)/2:action==='up'?top+ex.step:action==='down'?Math.max(0,top-ex.step):top;
+    if(hasTop(w,ex)&&!isDeload(w)){const tr=topR(ex);
+      if(topOnly){const r0_=num(ref.sets[0].r);action=r0_<tr[0]?'down':r0_>=tr[1]?'up':'keep';
+        if(rec&&rec.rir===0){action='down'}}
+      else{let b=0;ref.sets.forEach(q=>{b=Math.max(b,e1(num(q.k),num(q.r)))});
+        if(b>0){const tg=Math.floor((tr[0]+tr[1])/2),kk=b/(1+(tg+rirFor(w))/30),st=ex.step||2.5;sugg=Math.round(kk/st)*st;action='keep';
+          note='Primera semana de serie pesada: calculo '+fmt(sugg)+' kg desde tu mejor serie anterior (1RM estimado '+fmt(Math.round(b*10)/10)+' kg), para '+tr[0]+'-'+tr[1]+' reps a RIR '+rirFor(w)+'.'}}}
+    if(!ex.nokg&&top!=null&&sugg==null)sugg=isDeload(w)?Math.round(top*.85*2)/2:action==='up'?top+ex.step:action==='down'?Math.max(0,top-ex.step):top;
   }else if(!ex.nokg&&ex.kg!=null){sugg=isDeload(w)?Math.round(ex.kg*.85*2)/2:ex.kg}
   return{ref,action,sugg,note}}
 function carryKg(sets,i,sugg){for(let j=i-1;j>=0;j--){const k=num(sets[j]&&sets[j].k);if(k!=null)return k}return sugg}
@@ -376,12 +384,12 @@ function spark(d,e){
   '<small class="muted">'+(e.nokg?'Mejor serie':'1RM est.')+' S'+pts[0].x+' → S'+pts[pts.length-1].x+': <b>'+fmt(Math.round(f*10)/10)+' → '+fmt(Math.round(l*10)/10)+'</b> ('+(pc>0?'+':'')+fmt(pc)+' %) · <button type="button" class="ed" data-gprog="'+d.k+'|'+e.id+'">gráfica completa</button></small></div>'}
 function exHtml(d,e,w){
   const n=nS(w,d.k,e),dc=doneCount(w,d.k,e),open=S.open===e.id,p=plan(d.k,e,w),unit=e.unit==='s'?'seg':'reps',pr=isPR(d.k,e,w),top=hasTop(w,e);
-  let h='<div class="ex'+(dc>=n?' done':'')+'" id="ex_'+e.id+'"><button type="button" class="exh" data-open="'+e.id+'"><div class="t"><b>'+esc(exN(e,getRec(w,d.k,e.id,false)))+'</b><span>'+n+' × '+e.min+'-'+e.max+(e.unit==='s'?' s':'')+' · '+esc(exQ(e,getRec(w,d.k,e.id,false)))+(getRec(w,d.k,e.id,false)&&getRec(w,d.k,e.id,false).sub?' · sustituto':'')+(top?' · serie pesada':'')+'</span></div>'+(pr?'<span class="prb">PR</span>':'')+'<span class="cnt" id="cnt_'+e.id+'">'+dc+'/'+n+'</span></button>';
+  let h='<div class="ex'+(dc>=n?' done':'')+'" id="ex_'+e.id+'"><button type="button" class="exh" data-open="'+e.id+'"><div class="t"><b>'+esc(exN(e,getRec(w,d.k,e.id,false)))+'</b><span>'+n+' × '+e.min+'-'+e.max+(e.unit==='s'?' s':'')+' · '+esc(exQ(e,getRec(w,d.k,e.id,false)))+(getRec(w,d.k,e.id,false)&&getRec(w,d.k,e.id,false).sub?' · sustituto':'')+(top?' · serie pesada '+topR(e)[0]+'-'+topR(e)[1]:'')+'</span></div>'+(pr?'<span class="prb">PR</span>':'')+'<span class="cnt" id="cnt_'+e.id+'">'+dc+'/'+n+'</span></button>';
   if(!open)return h+'</div>';
   const rec=getRec(w,d.k,e.id,false)||{sets:[],n:''};
   h+='<div class="exb"><div class="hint">';
   if(e.uni)h+='<div><span class="tag">IZQUIERDO PRIMERO</span>El izquierdo marca el peso y las reps. Apunta también las del derecho.</div>';
-  if(top)h+='<div><span class="tag">SERIE PESADA</span>La serie 1 a RIR '+rirFor(w)+'. Las demás, un 10 % más ligeras.</div>';
+  if(top)h+='<div><span class="tag">SERIE PESADA</span>Serie 1: <b>'+topR(e)[0]+'-'+topR(e)[1]+' reps</b> a RIR '+rirFor(w)+'. Cuando llegues a '+topR(e)[1]+', sube peso. Las demás, un 10 % más ligeras y en tu rango de siempre ('+e.min+'-'+e.max+').</div>';
   if(p.ref){const lab={up:'SUBE',keep:'MANTÉN',down:'BAJA'}[p.action];
     h+='<div>Semana '+p.ref.week+': <b>'+(topKg(p.ref.sets)!=null?fmt(topKg(p.ref.sets))+' kg · ':'')+p.ref.sets.map(s=>fmt(num(s.r))).join(', ')+'</b><span class="act '+p.action+'">'+lab+'</span></div>';
     if(p.note)h+='<div>'+esc(p.note)+'</div>'}
@@ -402,7 +410,7 @@ function exHtml(d,e,w){
     const ph=phKg(w,e,rec.sets,i,p.sugg),tp=top&&i===0,dl=dn?deltaTxt(e,s,ps):'';
     h+='<div class="row'+(dn?' dn':'')+'" id="row_'+e.id+'_'+i+'"><span class="sn'+(tp?' tp':'')+'">'+(tp?'TOP':(i+1))+'</span><span class="prev">'+prev+'<b class="dlt" id="dl_'+e.id+'_'+i+'">'+dl+'</b></span>'+
       (e.nokg?'':'<input class="f" id="k_'+e.id+'_'+i+'" data-ex="'+e.id+'" data-i="'+i+'" data-f="k" type="text" inputmode="decimal" autocomplete="off" placeholder="'+(ph!=null?fmt(ph):'kg')+'" value="'+(s.k!=null?fmt(num(s.k)):'')+'">')+
-      '<input class="f" id="r_'+e.id+'_'+i+'" data-ex="'+e.id+'" data-i="'+i+'" data-f="r" type="text" inputmode="numeric" autocomplete="off" placeholder="'+(ps?fmt(num(ps.r)):e.min+'-'+e.max)+'" value="'+(s.r!=null?fmt(num(s.r)):'')+'">'+
+      '<input class="f" id="r_'+e.id+'_'+i+'" data-ex="'+e.id+'" data-i="'+i+'" data-f="r" type="text" inputmode="numeric" autocomplete="off" placeholder="'+(tp?topR(e)[0]+'-'+topR(e)[1]:(ps?fmt(num(ps.r)):e.min+'-'+e.max))+'" value="'+(s.r!=null?fmt(num(s.r)):'')+'">'+
       (e.uni?'<input class="f" id="r2_'+e.id+'_'+i+'" data-ex="'+e.id+'" data-i="'+i+'" data-f="r2" type="text" inputmode="numeric" autocomplete="off" placeholder="'+(s.r!=null?fmt(num(s.r)):'—')+'" value="'+(s.r2!=null?fmt(num(s.r2)):'')+'" aria-label="Reps del derecho">':'')+
       '<button type="button" class="ckb" data-ck="'+e.id+'" data-i="'+i+'" aria-label="Serie '+(i+1)+' hecha">✓</button></div>';
   }
